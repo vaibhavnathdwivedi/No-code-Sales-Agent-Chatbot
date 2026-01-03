@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Businesses | Salesbot{% endblock %}
+{% block header_title %}Businesses{% endblock %}
+
+{% block content %}
+<div class="header-row">
+    <div>
+        <h1 class="page-title">All Businesses</h1>
+        <p style="color: var(--text-muted);">Manage your clients and their configurations.</p>
+    </div>
+    <a href="{% url 'business_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Business</a>
+</div>
+
+<div class="card p-0" style="padding: 0; overflow: hidden;">
+    <div class="table-container" style="border: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Business Name</th>
+                    <th>Contact</th>
+                    <th>Website</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for business in businesses %}
+                    <tr>
+                        <td style="font-weight: 500;">
+                            <a href="{% url 'business_detail' business.pk %}" style="text-decoration: none; color: var(--primary);">
+                                {{ business.name }}
+                            </a>
+                        </td>
+                        <td>{{ business.contact_email|default:"-" }}</td>
+                        <td>
+                            {% if business.website_url %}
+                                <a href="{{ business.website_url }}" target="_blank" class="text-gray-500 hover:text-indigo-600">
+                                    <i class="fas fa-external-link-alt"></i> Visit
+                                </a>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>
+                            {% if business.is_active %}
+                                <span class="badge badge-success">Active</span>
+                            {% else %}
+                                <span class="badge badge-gray">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted);">{{ business.created_at|date:"M d, Y" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 3rem;">No businesses found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

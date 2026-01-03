@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Lead #{{ lead.id }} | Salesbot Platform{% endblock %}
+
+{% block content %}
+<a href="{% url 'bot_leads' lead.bot_config.pk %}" class="btn btn-link">&larr; Back to leads for {{ lead.bot_config.name }}</a>
+
+<h1>Lead for {{ lead.bot_config.name }}</h1>
+
+<div class="card">
+    <p><strong>Status:</strong>
+        <span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span>
+    </p>
+    <p><strong>Name:</strong> {{ lead.name|default:"-" }}</p>
+    <p><strong>Email:</strong> {{ lead.email|default:"-" }}</p>
+    <p><strong>Phone:</strong> {{ lead.phone|default:"-" }}</p>
+    <p><strong>Role/type:</strong> {{ lead.role|default:"-" }}</p>
+    <p><strong>Initial price:</strong> {{ lead.initial_price|default:"-" }}</p>
+    <p><strong>Agreed price:</strong> {{ lead.agreed_price|default:"-" }}</p>
+    <p><strong>Negotiated:</strong> {{ lead.negotiated|yesno:"Yes,No" }}</p>
+    <p><strong>Confirmation:</strong>
+        {{ lead.confirmation_source|default:"-" }}
+        {% if lead.confirmed_at %}at {{ lead.confirmed_at|date:"Y-m-d H:i" }}{% endif %}
+    </p>
+    <p><strong>Created:</strong> {{ lead.created_at|date:"Y-m-d H:i" }}</p>
+</div>
+
+<div class="card mt-md">
+    <h2>Notes</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-field">
+            {{ form.notes.label_tag }}
+            {{ form.notes }}
+            {{ form.notes.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary">Save notes</button>
+    </form>
+</div>
+
+{% if session %}
+<div class="card mt-md">
+    <h2>Chat transcript</h2>
+    <p class="muted">Session key: {{ session.session_key }}</p>
+    <div class="chat-messages">
+        {% for msg in messages %}
+            <div class="chat-message {{ msg.sender }}">
+                <div class="chat-bubble">
+                    <strong>{% if msg.sender == 'user' %}Visitor{% else %}Bot{% endif %}:</strong>
+                    {{ msg.content }}
+                </div>
+            </div>
+        {% empty %}
+            <p class="muted">No messages in this session.</p>
+        {% endfor %}
+    </div>
+    <p class="mt-md"><a href="{% url 'widget_session_detail' session.pk %}" class="btn btn-link">Open session view</a></p>
+</div>
+{% endif %}
+
+<div class="card mt-md">
+    <h2>Additional details</h2>
+    <p><strong>Confirmation summary:</strong> {{ lead.confirmation_summary|default:"-" }}</p>
+    <p><strong>Extra data:</strong> {{ lead.extra_data|default:"-" }}</p>
+    {% if lead.status_history %}
+        <h3 class="mt-md">Status history</h3>
+        <ul>
+        {% for item in lead.status_history %}
+            <li class="muted">{{ item.at }}: {{ item.from }} → {{ item.to }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+{% endblock %}

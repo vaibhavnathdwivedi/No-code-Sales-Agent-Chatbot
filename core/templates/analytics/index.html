@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Analytics | Salesbot{% endblock %}
+{% block header_title %}Platform Analytics{% endblock %}
+
+{% block content %}
+<div class="grid-3" style="margin-bottom: 2rem;">
+    <div class="card">
+        <span class="help-text">Total Sessions (30d)</span>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--text-main);">{{ total_sessions_30 }}</div>
+        <div style="font-size: 0.8rem; color: var(--success);"><i class="fas fa-arrow-up"></i> Live metrics</div>
+    </div>
+    <div class="card">
+        <span class="help-text">Total Leads (30d)</span>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ total_leads_30 }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Qualified Users</div>
+    </div>
+    <div class="card">
+        <span class="help-text">AI Error Rate</span>
+        <div style="font-size: 2rem; font-weight: 700; color: var(--danger);">{{ ai_errors_last_7 }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Last 7 Days</div>
+    </div>
+</div>
+
+<div class="card p-0" style="padding: 0; overflow: hidden;">
+    <div class="header-row" style="padding: 1.5rem; margin-bottom: 0; border-bottom: 1px solid var(--border);">
+        <h3 style="margin: 0; font-size: 1.1rem;">Bot Performance Table</h3>
+    </div>
+    <div class="table-container" style="border: none; border-radius: 0;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bot</th>
+                    <th>Sessions</th>
+                    <th>Leads</th>
+                    <th>Conv Rate</th>
+                    <th>Avg Msg/Session</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in bot_rows %}
+                <tr>
+                    <td>
+                        <a href="{% url 'bot_detail' row.bot.pk %}" style="font-weight: 500; color: var(--primary);">{{ row.bot.name }}</a>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">{{ row.bot.business.name }}</div>
+                    </td>
+                    <td>{{ row.session_count }}</td>
+                    <td>{{ row.lead_count }}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="width: 50px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">
+                                <div style="width: {{ row.conversion_rate }}%; background: var(--success); height: 100%;"></div>
+                            </div>
+                            <span>{{ row.conversion_rate|floatformat:1 }}%</span>
+                        </div>
+                    </td>
+                    <td>{{ row.avg_messages_session|floatformat:1 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center p-4">No data available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <link rel="icon" href="{% static 'core/img/favicon.ico' %}" type="image/x-icon">
+    <title>{% block title %}Salesbot Platform{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <style>
+        :root {
+            --primary: #6366f1; /* Indigo */
+            --primary-dark: #4f46e5;
+            --secondary: #64748b; /* Slate */
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --radius: 8px;
+            --sidebar-width: 260px;
+            --header-height: 64px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            height: 100vh;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 50;
+            transition: transform 0.3s;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            text-decoration: none;
+            margin-bottom: 2rem;
+        }
+        .brand i { color: var(--primary); font-size: 1.4rem; }
+
+        .nav-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 1.5rem 0 0.5rem;
+            font-weight: 600;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--secondary);
+            text-decoration: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s;
+        }
+        .nav-link:hover { background: #f8fafc; color: var(--text-main); }
+        .nav-link.active { background: #e0e7ff; color: var(--primary); }
+        .nav-link i { width: 20px; text-align: center; }
+
+        /* --- LAYOUT --- */
+        .main-wrapper {
+            flex: 1;
+            margin-left: {% if request.user.is_authenticated %}var(--sidebar-width){% else %}0{% endif %};
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            height: var(--header-height);
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .content { padding: 2rem; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+        /* --- UI COMPONENTS --- */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: white; border-color: var(--border); color: var(--text-main); }
+        .btn-secondary:hover { background: #f8fafc; border-color: var(--secondary); }
+        .btn-danger { background: #fee2e2; color: #b91c1c; }
+        .btn-link { color: var(--secondary); padding-left: 0; }
+        .btn-link:hover { color: var(--primary); }
+
+        /* --- FORMS --- */
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
+            display: block;
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        label { font-size: 0.875rem; font-weight: 500; color: var(--text-main); }
+        .form-field { margin-bottom: 1.25rem; }
+        .help-text { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+        /* --- TABLES --- */
+        .table-container { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background: #f8fafc; text-align: left; padding: 0.75rem 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; border-bottom: 1px solid var(--border); }
+        td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); color: var(--text-main); font-size: 0.9rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        /* --- UTILS --- */
+        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text-main); margin: 0; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+        .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-gray { background: #f1f5f9; color: #475569; }
+
+        /* Login Page Specific */
+        .auth-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg-body); }
+        .auth-card { width: 100%; max-width: 400px; }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+<body>
+    {% if request.user.is_authenticated %}
+    <aside class="sidebar">
+        <a href="{% url 'dashboard' %}" class="brand">
+            <i class="fas fa-robot"></i>
+            <span>Salesbot</span>
+        </a>
+
+        <div class="nav-category">Platform</div>
+        <nav>
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="{% url 'business_list' %}" class="nav-link {% if 'business' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-building"></i> Businesses
+            </a>
+            <a href="{% url 'bot_list' %}" class="nav-link {% if 'bot' in request.resolver_match.url_name and 'test' not in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-robot"></i> Bots
+            </a>
+            <a href="{% url 'analytics_overview' %}" class="nav-link {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}">
+                <i class="fas fa-chart-line"></i> Analytics
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-4 border-t border-gray-200">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+                <div class="text-sm">
+                    <div class="font-semibold">{{ request.user.username }}</div>
+                    <div class="text-xs text-gray-500">Admin</div>
+                </div>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="nav-link w-full text-left" style="color: var(--danger);">
+                    <i class="fas fa-sign-out-alt"></i> Sign out
+                </button>
+            </form>
+        </div>
+    </aside>
+    {% endif %}
+
+    <div class="main-wrapper">
+        {% if request.user.is_authenticated %}
+        <header>
+            <h2 class="text-lg font-semibold text-gray-800">
+                {% block header_title %}Dashboard{% endblock %}
+            </h2>
+            <div class="flex gap-3">
+                <a href="{% url 'bot_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> New Bot</a>
+            </div>
+        </header>
+        {% endif %}
+
+        <main class="content">
+            {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                        <div class="card p-4 mb-4" style="background: #eff6ff; border-color: #bfdbfe; color: #1e40af;">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.0.0/dist/cdn.min.js" defer></script>
+
+    {% block extra_js %}{% endblock %}
+
+    <script src="http://127.0.0.1:8000/static/js/widget.js" data-bot-id="66183898e6304e2696ec4425d1be04ae"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('{% static 'core/js/serviceworker.js' %}')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                    })
+                    .catch(function(error) {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

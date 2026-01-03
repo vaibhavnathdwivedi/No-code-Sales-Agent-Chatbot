@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Leads for {{ bot.name }} | Salesbot Platform{% endblock %}
+
+{% block content %}
+<a href="{% url 'bot_detail' bot.pk %}" class="btn btn-link">&larr; Back to bot</a>
+
+<h1>Leads for {{ bot.name }}</h1>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Status</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Agreed price</th>
+            <th>Created</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for lead in leads %}
+            <tr>
+                <td><span class="badge badge-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+                <td>{{ lead.name|default:"-" }}</td>
+                <td>{{ lead.email|default:"-" }}</td>
+                <td>{{ lead.phone|default:"-" }}</td>
+                <td>{{ lead.agreed_price|default:"-" }}</td>
+                <td>{{ lead.created_at|date:"Y-m-d H:i" }}</td>
+                <td><a href="{% url 'lead_detail' lead.pk %}" class="btn btn-link">View</a></td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5">No leads captured yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

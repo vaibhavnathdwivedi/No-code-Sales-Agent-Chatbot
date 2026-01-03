@@ -1,0 +1,522 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Salesbot Platform</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <style>
+        :root {
+            /* Modern SaaS Palette */
+            --primary: #6366f1; /* Indigo */
+            --primary-dark: #4f46e5;
+            --secondary: #64748b;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --radius: 12px;
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden; /* Prevent body scroll, layout handles it */
+            display: flex;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            position: fixed;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--text-main);
+            text-decoration: none;
+            margin-bottom: 2.5rem;
+        }
+
+        .brand-icon {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-category {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--secondary);
+            text-decoration: none;
+            border-radius: var(--radius);
+            transition: all 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .nav-link:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: #e0e7ff; /* Light Indigo */
+            color: var(--primary);
+        }
+
+        .user-profile {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            height: var(--header-height);
+            background: var(--bg-body); /* Translucent effect */
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        .btn-outline {
+            background: white;
+            border-color: var(--border);
+            color: var(--text-main);
+        }
+        .btn-outline:hover { border-color: var(--secondary); }
+
+        /* Dashboard Grid */
+        .content {
+            padding: 2rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-label { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; }
+        .stat-value { font-size: 1.75rem; font-weight: 700; margin: 0.5rem 0; }
+        .stat-trend { font-size: 0.875rem; display: flex; align-items: center; gap: 0.25rem; }
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Specific Components */
+        .chart-container {
+            min-height: 350px;
+        }
+
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .action-card {
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            background: white;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+        .action-card:hover {
+            border-color: var(--primary);
+            background: #f8fafc;
+        }
+        .action-icon {
+            font-size: 1.25rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .activity-list { list-style: none; }
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .activity-item:first-child { padding-top: 0; }
+        
+        .activity-icon-box {
+            width: 36px;
+            height: 36px;
+            background: #f1f5f9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 1024px) {
+            .grid-main { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+            .sidebar.open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+            .mobile-toggle { display: block; margin-right: 1rem; cursor: pointer; }
+        }
+        @media (min-width: 769px) {
+            .mobile-toggle { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <a href="/" class="brand">
+            <div class="brand-icon"><i class="fas fa-robot"></i></div>
+            <span>Salesbot</span>
+        </a>
+
+        <div class="nav-category">Main</div>
+        <nav class="nav-links">
+            <a href="/" class="nav-link active">
+                <i class="fas fa-chart-pie w-5"></i> Dashboard
+            </a>
+            <a href="/businesses/" class="nav-link">
+                <i class="fas fa-building w-5"></i> Businesses
+            </a>
+            <a href="/bots/" class="nav-link">
+                <i class="fas fa-robot w-5"></i> My Bots
+            </a>
+            <a href="/analytics/" class="nav-link">
+                <i class="fas fa-chart-line w-5"></i> Analytics
+            </a>
+        </nav>
+
+        <div class="nav-category">System</div>
+        <nav class="nav-links">
+            <a href="/settings/" class="nav-link">
+                <i class="fas fa-cog w-5"></i> Settings
+            </a>
+            <a href="/help/" class="nav-link">
+                <i class="fas fa-question-circle w-5"></i> Support
+            </a>
+        </nav>
+
+        <div class="user-profile">
+            <div class="user-avatar">VN</div>
+            <div style="flex: 1;">
+                <div style="font-weight: 600; font-size: 0.9rem;">vnd</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">Admin</div>
+            </div>
+            <form method="post" action="/logout/" style="margin:0;">
+                <input type="hidden" name="csrfmiddlewaretoken" value="TOKEN">
+                <button type="submit" style="background:none; border:none; cursor:pointer; color: var(--text-muted);">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header>
+            <div style="display: flex; align-items: center;">
+                <i class="fas fa-bars mobile-toggle" style="font-size: 1.25rem;"></i>
+                <h1 class="page-title">Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <a href="/bots/create/" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> New Bot
+                </a>
+            </div>
+        </header>
+
+        <main class="content">
+            
+            <div class="grid-stats">
+                <div class="card">
+                    <div class="stat-label">Total Leads</div>
+                    <div class="stat-value">{{ total_leads }}</div>
+                    <div class="stat-trend trend-up">
+                        <i class="fas fa-arrow-up"></i> 12% vs last month
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Active Bots</div>
+                    <div class="stat-value">{{ active_bots }}</div>
+                    <div class="stat-trend trend-up">
+                        <i class="fas fa-check-circle"></i> All systems operational
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Messages Today</div>
+                    <div class="stat-value">{{ messages_today }}</div>
+                    <div class="stat-trend trend-up">
+                        <i class="fas fa-arrow-up"></i> 8% vs yesterday
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="stat-label">Conversion Rate</div>
+                    <div class="stat-value">{{ conversion_rate|floatformat:1 }}%</div>
+                    <div class="stat-trend trend-down">
+                        <i class="fas fa-arrow-down"></i> 1% vs last week
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-main">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.1rem; font-weight: 600;">Lead Analytics</h3>
+                        <select style="padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px;">
+                            <option>Last 7 Days</option>
+                            <option>Last 30 Days</option>
+                        </select>
+                    </div>
+                    <div id="chart" class="chart-container"></div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    
+                    <div class="card">
+                        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem;">Quick Actions</h3>
+                        <div class="quick-actions-grid">
+                            <a href="/bots/create/" class="action-card">
+                                <i class="fas fa-robot action-icon"></i>
+                                <span style="font-size: 0.85rem; font-weight: 500;">Create Bot</span>
+                            </a>
+                            <a href="/businesses/create/" class="action-card">
+                                <i class="fas fa-building action-icon"></i>
+                                <span style="font-size: 0.85rem; font-weight: 500;">Add Business</span>
+                            </a>
+                            <a href="/analytics/" class="action-card">
+                                <i class="fas fa-file-export action-icon"></i>
+                                <span style="font-size: 0.85rem; font-weight: 500;">Export Data</span>
+                            </a>
+                            <a href="/bots/test/" class="action-card">
+                                <i class="fas fa-terminal action-icon"></i>
+                                <span style="font-size: 0.85rem; font-weight: 500;">Test Console</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card" style="flex: 1;">
+                        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem;">Recent Activity</h3>
+                        <ul class="activity-list" id="activity-feed">
+                            </ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // 1. Sidebar Toggle for Mobile
+        const mobileToggle = document.querySelector('.mobile-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        
+        if(mobileToggle) {
+            mobileToggle.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+            });
+        }
+
+        // 2. Initialize ApexChart (Interactive Chart)
+        var chartData = JSON.parse('{{ chart_data_json|escapejs }}');
+        var options = {
+            series: [{
+                name: 'Leads',
+                data: chartData.leads
+            }, {
+                name: 'Conversions',
+                data: chartData.conversions
+            }],
+            chart: {
+                height: 350,
+                type: 'area',
+                fontFamily: 'Inter, sans-serif',
+                toolbar: { show: false }
+            },
+            dataLabels: { enabled: false },
+            stroke: { curve: 'smooth', width: 2 },
+            xaxis: {
+                type: 'datetime',
+                categories: chartData.categories
+            },
+            colors: ['#6366f1', '#10b981'], // Matches CSS variables
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.7,
+                    opacityTo: 0.2,
+                    stops: [0, 90, 100]
+                }
+            },
+            grid: { borderColor: '#f1f5f9' }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#chart"), options);
+        chart.render();
+
+        // 3. Populate Activity Feed
+        const activities = JSON.parse('{{ activity_feed_json|escapejs }}');
+
+        const feedContainer = document.getElementById('activity-feed');
+        activities.forEach(act => {
+            const li = document.createElement('li');
+            li.className = 'activity-item';
+            li.innerHTML = `
+                <div class="activity-icon-box">
+                    <i class="fas ${act.icon}"></i>
+                </div>
+                <div>
+                    <div style="font-weight: 500; font-size: 0.9rem;">${act.title}</div>
+                    <div style="color: var(--text-muted); font-size: 0.75rem;">${act.time}</div>
+                </div>
+            `;
+            feedContainer.appendChild(li);
+        });
+    </script>
+    
+    <!-- Widget Script -->
+</body>
+</html>

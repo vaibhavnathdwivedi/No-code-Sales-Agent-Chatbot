@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ business.name }} | Salesbot{% endblock %}
+{% block header_title %}Business Detail{% endblock %}
+
+{% block content %}
+<a href="{% url 'business_list' %}" class="btn btn-link" style="margin-bottom: 1rem;">&larr; Back to Businesses</a>
+
+<div class="header-row">
+    <h1 class="page-title">{{ business.name }}</h1>
+    <a href="{% url 'business_edit' business.pk %}" class="btn btn-secondary"><i class="fas fa-edit"></i> Edit Business</a>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3 style="margin-top: 0; font-size: 1.1rem; margin-bottom: 1rem;">Contact Info</h3>
+        <div class="form-field">
+            <label>Email</label>
+            <div style="font-size: 1rem;">{{ business.contact_email|default:"Not provided" }}</div>
+        </div>
+        <div class="form-field">
+            <label>Website</label>
+            <div>
+                {% if business.website_url %}
+                    <a href="{{ business.website_url }}" target="_blank" style="color: var(--primary);">{{ business.website_url }}</a>
+                {% else %}
+                    <span style="color: var(--text-muted);">Not provided</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="form-field">
+            <label>Status</label>
+            <div>
+                {% if business.is_active %}
+                    <span class="badge badge-success">Active Account</span>
+                {% else %}
+                    <span class="badge badge-warning">Inactive Account</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="header-row" style="margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 1.1rem;">Associated Bots</h3>
+            <a href="{% url 'bot_create' %}?business={{ business.pk }}" class="btn btn-secondary" style="font-size: 0.8rem;">+ New Bot</a>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Bot Name</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bot in bots %}
+                    <tr>
+                        <td><a href="{% url 'bot_detail' bot.pk %}" style="color: var(--primary); font-weight: 500;">{{ bot.name }}</a></td>
+                        <td>
+                            <span class="badge {% if bot.status == 'APPROVED' %}badge-success{% else %}badge-gray{% endif %}">
+                                {{ bot.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-center text-muted">No bots created yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

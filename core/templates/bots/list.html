@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Bots | Salesbot{% endblock %}
+{% block header_title %}All Bots{% endblock %}
+
+{% block content %}
+<div class="header-row">
+    <div>
+        <h1 class="page-title">Your Bots</h1>
+        <p style="color: var(--text-muted);">Manage AI agents across all businesses.</p>
+    </div>
+    <a href="{% url 'bot_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Create Bot</a>
+</div>
+
+<div class="card p-0" style="padding: 0; overflow: hidden;">
+    <div class="table-container" style="border: none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bot Name</th>
+                    <th>Business</th>
+                    <th>Status</th>
+                    <th>Language</th>
+                    <th>Style</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bot in bots %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'bot_detail' bot.pk %}" style="color: var(--primary); font-weight: 600; text-decoration: none;">
+                                {{ bot.name }}
+                            </a>
+                        </td>
+                        <td><a href="{% url 'business_detail' bot.business.pk %}" style="color: var(--text-main);">{{ bot.business.name }}</a></td>
+                        <td>
+                            {% if bot.status == 'APPROVED' %}
+                                <span class="badge badge-success">Live</span>
+                            {% elif bot.status == 'TESTING' %}
+                                <span class="badge badge-warning">Testing</span>
+                            {% else %}
+                                <span class="badge badge-gray">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ bot.get_language_display }}</td>
+                        <td>{{ bot.get_tone_display }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 3rem;">No bots found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

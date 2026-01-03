@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}{{ bot.name }} | Salesbot{% endblock %}
+{% block header_title %}Bot Configuration{% endblock %}
+
+{% block content %}
+<a href="{% url 'bot_list' %}" class="btn btn-link" style="margin-bottom: 1rem;">&larr; Back to Bots</a>
+
+<div class="header-row">
+    <div>
+        <h1 class="page-title">{{ bot.name }}</h1>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+            <span class="badge badge-gray">{{ bot.business.name }}</span>
+            <span class="badge {% if bot.status == 'APPROVED' %}badge-success{% else %}badge-warning{% endif %}">
+                {{ bot.get_status_display }}
+            </span>
+        </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'bot_test_console' bot.pk %}" class="btn btn-secondary"><i class="fas fa-terminal"></i> Test Console</a>
+        <a href="{% url 'bot_edit' bot.pk %}" class="btn btn-primary"><i class="fas fa-edit"></i> Edit Bot</a>
+    </div>
+</div>
+
+<div class="grid-3">
+    <div class="card" style="grid-column: span 2;">
+        <h3 style="font-size: 1.1rem; margin-top: 0;">Configuration</h3>
+        <div class="grid-2" style="margin-top: 1rem;">
+            <div>
+                <span class="help-text">Tone</span>
+                <div style="font-weight: 500;">{{ bot.get_tone_display }}</div>
+            </div>
+            <div>
+                <span class="help-text">Language</span>
+                <div style="font-weight: 500;">{{ bot.get_language_display }}</div>
+            </div>
+            <div>
+                <span class="help-text">Base Price</span>
+                <div style="font-weight: 500; font-size: 1.1rem;">${{ bot.base_price|default:"0.00"|floatformat:2 }}</div>
+            </div>
+            <div>
+                <span class="help-text">Min Price</span>
+                <div style="font-weight: 500; font-size: 1.1rem;">${{ bot.min_price|default:"0.00"|floatformat:2 }}</div>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <span class="help-text">Business Description (Prompt)</span>
+            <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; font-size: 0.9rem; border: 1px solid var(--border);">
+                {{ bot.business_description|linebreaks|default:"Not configured." }}
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="card">
+            <h3 style="font-size: 1.1rem; margin-top: 0;">Performance</h3>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem;">
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ widget_session_count|default:0 }}</div>
+                    <div class="help-text">Sessions</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">{{ lead_count|default:0 }}</div>
+                    <div class="help-text">Leads</div>
+                </div>
+            </div>
+            <a href="{% url 'bot_leads' bot.pk %}" class="btn btn-secondary w-full" style="width: 100%;">View All Leads</a>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size: 1.1rem; margin-top: 0;">Widget Code</h3>
+            <p class="help-text">Paste this before the closing &lt;/body&gt; tag.</p>
+            <div style="background: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 6px; font-family: monospace; font-size: 0.8rem; overflow-x: auto; margin-top: 0.5rem;">
+                &lt;script src="{{ widget_script_src }}" data-bot-id="{{ bot.public_id }}"&gt;&lt;/script&gt;
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

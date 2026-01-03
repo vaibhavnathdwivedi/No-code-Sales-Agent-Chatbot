@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Widget Session {{ session.id }} | Salesbot Platform{% endblock %}
+
+{% block content %}
+<a href="{% url 'bot_detail' session.bot_config.pk %}" class="btn btn-link">&larr; Back to bot</a>
+
+<h1>Widget Session</h1>
+<p class="muted">Bot: {{ session.bot_config.name }} ({{ session.bot_config.business.name }})</p>
+<p class="muted">Session key: {{ session.session_key }}</p>
+
+<div class="card chat-card mt-md">
+    <div class="chat-messages">
+        {% for msg in messages %}
+            <div class="chat-message {{ msg.sender }}">
+                <div class="chat-bubble">
+                    <strong>{% if msg.sender == 'user' %}Visitor{% else %}Bot{% endif %}:</strong>
+                    {{ msg.content }}
+                </div>
+            </div>
+        {% empty %}
+            <p class="muted">No messages in this session.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% if leads %}
+<div class="card mt-md">
+    <h2>Leads from this session</h2>
+    <ul>
+        {% for lead in leads %}
+            <li><a href="{% url 'lead_detail' lead.pk %}">{{ lead.name|default:'Lead #'|add:lead.id }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endblock %}
